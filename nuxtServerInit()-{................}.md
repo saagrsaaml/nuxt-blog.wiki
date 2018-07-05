@@ -2,7 +2,7 @@ Special method in vuex store which will be executed one time only on the server.
 action that will be automatically dispatched by Vuex.
 ```sh
 actions: {
-  nuxtServerInt(vuexConext, context) { // context payload is same context we get in a`syncData()` and `fetch()`
+  nuxtServerInit(vuexConext, context) { // context payload is same context we get in a`syncData()` and `fetch()`
     // initialise our store
   }
 }
