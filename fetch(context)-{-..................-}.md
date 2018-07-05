@@ -1,0 +1,2 @@
+Just like `asyncData()` , it is a special method added by `nuxt`.
+Just like `asyncData()` , it runs either on the server for the first load or on the clients. It behaves exactly like `asyncData()` and even it gets same `context` object and we have return a `promise` here
