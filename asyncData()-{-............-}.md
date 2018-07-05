@@ -59,6 +59,7 @@ asyncData(context) {
     }).then(data => {
       return data
     }).catch(e => {
+      // show error page when they occur
       context.error(e)
     })
 ```
