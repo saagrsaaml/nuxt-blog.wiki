@@ -30,7 +30,7 @@ fetch(context) {
         })
       }, 1500)
     }).then(data => {
-      **context.store.commit('setPosts', data.loadedPosts)**
+      context.store.commit('setPosts', data.loadedPosts)
     }).catch(e => {
       context.error(e)
     })
