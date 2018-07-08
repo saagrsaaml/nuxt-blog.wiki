@@ -161,8 +161,204 @@ router: {
 
 attach active css class to any active link.
 
+use srcDir to store all our components folder inside subfolder of client-app excluding `node_modules/` folder
 ```sh
 srcDir: 'client-app/'
 ```
 
+transition property:
+used for setting page transition during route changing
 
+```sh
+transition: 'css-class-name'
+```
+or
+
+```sh
+transition: {
+  name: 'css-class-name',
+  mode: 'out-in'  // show animate out before any one comes out
+}
+```
+
+eg. in our css file, we are having following transition style
+```sh
+.fade-enter-active, .fade-leave-active {
+  transition: opacity .5s;
+}
+```
+
+then to use in transition property, we use: 
+
+```sh
+transition: {
+  name: 'fade',
+  mode: 'out-in'
+}
+```
+
+plugins property:
+
+special feature that allows to load certain functionalities and execute certain code before our app is fully rendered and mounted.
+
+create a file inside `plugins/` folder
+ 
+create a global component which we can use in any page without importing and registering in that page
+
+ins short, running code before we mount the root vue instance
+
+`plugins/core-commponents.js`
+
+```sh
+import Vue from 'vue'
+// importing components
+import AppButton from "~/components/UI/AppButton"
+import AppControlInput from "~/components/UI/AppControlInput"
+import PostList from "~/components/Posts/PostList"
+// registering components with their names
+Vue.component('AppButton', AppButton)
+Vue.component('AppControlInput', AppControlInput)
+Vue.component('PostList', PostList)
+
+```
+
+now to register above plugin: 
+
+`nuxt.config.js`
+
+```sh
+plugins: [
+  '~plugins/core-components.js'
+]
+```
+
+Note: 
+plugins is not just used for registering the global components but also to any kind of js files.
+
+If we want to execute some js code before our application startup, create a plugin
+
+Creating global date filter:
+`plugins/date-filter.js`
+
+```sh
+import Vue from 'vue'
+
+const months = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December"
+];
+
+const dateFilter = value => {
+  return formatDate(value);
+};
+
+function formatDate(inputDate) {
+  const date = new Date(inputDate);
+  const year = date.getFullYear();
+  const month = date.getMonth();
+  const day = date.getDate();
+  const formattedDate = day + ". " + months[month] + " " + year;
+  return formattedDate;
+}
+
+Vue.filter('date', dateFilter)
+```
+
+now to register above plugin: 
+
+```sh
+  plugins: [
+    '~plugins/core-components.js',
+    '~plugins/date-filter.js'
+  ],
+```
+to use in our app: 
+
+```sh
+<template>
+  <div class="single-post-page">   
+    <h6 class="subtitle is-6">Posted by {{ loadedPost.author }} on {{ loadedPost.updatedDate | date }}</h6>                
+  </div>
+</template>
+```
+
+modules property: 
+
+different than plugin.
+
+allows to add convienient features in our nuxt application 
+
+modules can be created by anybody in the community
+
+add modules created by others in our application
+
+modules can be found here: [https://github.com/nuxt-community/awesome-nuxt#modules](https://github.com/nuxt-community/awesome-nuxt#modules)
+
+eg. to add axios module
+
+install axios module:
+
+`yarn add @nuxtjs/axios`
+
+to register installed modules in nuxt.congfig.js
+
+```sh
+module.exports = {
+  modules: [
+    '@nuxtjs/axios', // package name just installed
+  ],
+
+  axios: {
+    // proxyHeaders: false
+       baseURL:  process.env.BASE_URL || 'https://nuxt-blog-28ea5.firebaseio.com',
+       credentials: false // doesnot pass any cookies in the backend or donot pass any credentials
+  }
+}
+```
+
+to access axios in our `store.js` use : 
+
+```sh
+this.$axios
+```
+
+to access axios in `nuxtServerInit` use : 
+
+```sh
+context.app.$axios
+```
+
+and in response we get data as default: 
+
+```sh
+asyncData(context) {
+    return context.app.$axios.$get('/posts/' + context.params.postId + '.json')
+      .then(data => {
+        return {
+          loadedPost: { ...data, id: context.params.postId }
+        }
+      })
+      .catch(e => context.error())
+  },
+```
+
+```sh
+addPost(vuexContext, postData) {
+        const createdPost = {...postData, updatedDate: new Date()}
+        return this.$axios.$post('/posts.json', createdPost)
+          .then(data => {
+            vuexContext.commit('addPost', { ...createdPost, id: data.name })
+          })
+          .catch(e => console.log(e))
+      },
+```
