@@ -1,6 +1,13 @@
 in `nuxt.config.js`
 
-`serverMiddleware: []`
+```sh
+const bodyParser = require('body-parser')
+
+serverMiddleware: [
+    bodyParser.json(),
+    '~/api'
+  ]
+```
 
 different from other middlewarebe 
 serverMiddleware is a collection of node and express compactible middlewares that will be executed prior to nuxt rendering process. here we can register any express middleware that we want to run first including our own one.
